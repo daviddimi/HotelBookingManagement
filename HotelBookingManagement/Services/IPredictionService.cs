@@ -7,5 +7,8 @@ namespace HotelBookingManagement.Services
     public interface IPredictionService
     {
         Task<PredictionHistory> PredictAsync(PredictionInputViewModel input, string userId);
+
+        // False when MLModels/model.zip does not exist yet (the admin must train first)
+        bool IsModelReady();
     }
 }

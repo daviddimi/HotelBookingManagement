@@ -13,15 +13,27 @@ namespace HotelBookingManagement.Services
 
         private readonly PredictionEnginePool<ModelInput, ModelOutput> _pool;
         private readonly ApplicationDbContext _context;
+        private readonly IModelTrainerService _trainer;
 
-        public PredictionService(PredictionEnginePool<ModelInput, ModelOutput> pool, ApplicationDbContext context)
+        public PredictionService(PredictionEnginePool<ModelInput, ModelOutput> pool, ApplicationDbContext context, IModelTrainerService trainer)
         {
             _pool = pool;
             _context = context;
+            _trainer = trainer;
+        }
+
+        public bool IsModelReady()
+        {
+            return _trainer.ModelExists();
         }
 
         public async Task<PredictionHistory> PredictAsync(PredictionInputViewModel input, string userId)
         {
+            if (IsModelReady() == false)
+            {
+                throw new InvalidOperationException("The model is not trained yet.");
+            }
+
             ModelInput modelInput = ToModelInput(input);
             ModelOutput output = _pool.Predict(ModelName, modelInput);
 

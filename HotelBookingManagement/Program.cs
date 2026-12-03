@@ -4,6 +4,7 @@ using HotelBookingManagement.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.ML;
+using HotelBookingManagement.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 
 // ML services: controllers ask for the interface, DI gives them this class
 builder.Services.AddScoped<IModelTrainerService, ModelTrainerService>();
-
+builder.Services.AddScoped<IPredictionService, PredictionService>();
 
 builder.Services.AddPredictionEnginePool<ModelInput, ModelOutput>()
     .FromFile(modelName: "CancelModel",
