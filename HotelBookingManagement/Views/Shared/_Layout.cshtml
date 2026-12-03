@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>@ViewData["Title"] - Innora Hotels</title>
+    <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Roboto+Sans:400,700|Playfair+Display:400,700" />
+    <link rel="stylesheet" href="~/template/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/template/css/animate.css" />
+    <link rel="stylesheet" href="~/template/css/owl.carousel.min.css" />
+    <link rel="stylesheet" href="~/template/css/aos.css" />
+    <link rel="stylesheet" href="~/template/css/bootstrap-datepicker.css" />
+    <link rel="stylesheet" href="~/template/css/jquery.timepicker.css" />
+    <link rel="stylesheet" href="~/template/css/fancybox.min.css" />
+    <link rel="stylesheet" href="~/template/fonts/ionicons/css/ionicons.min.css" />
+    <link rel="stylesheet" href="~/template/fonts/fontawesome/css/font-awesome.min.css" />
+    <link rel="stylesheet" href="~/template/css/style.css" />
+</head>
+<body>
+    <header class="site-header js-site-header">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-6 col-lg-4 site-logo" data-aos="fade">
+                    <a asp-area="" asp-controller="Home" asp-action="Index">Innora Hotels</a>
+                </div>
+                <div class="col-6 col-lg-8">
+                    <div class="site-menu-toggle js-site-menu-toggle" data-aos="fade">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="site-navbar js-site-navbar">
+                        <nav role="navigation">
+                            <div class="container">
+                                <div class="row full-height align-items-center">
+                                    <div class="col-md-6 mx-auto">
+                                        <ul class="list-unstyled menu">
+                                            <li><a asp-area="" asp-controller="Home" asp-action="Index">Home</a></li>
+                                            <li><a asp-area="" asp-controller="Home" asp-action="About">About</a></li>
+                                            <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                                            @if (User.IsInRole("Administrator"))
+                                            {
+                                                <li><a asp-area="Admin" asp-controller="Hotels" asp-action="Index">Admin</a></li>
+                                            }
+                                            <partial name="_SiteLoginPartial" />
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    @if (ViewData["FullHero"] == null)
+    {
+        <section class="site-hero inner-page overlay" style="background-image: url('/template/images/hero_4.jpg')" data-stellar-background-ratio="0.5">
+            <div class="container">
+                <div class="row site-hero-inner justify-content-center align-items-center">
+                    <div class="col-md-10 text-center" data-aos="fade">
+                        <h1 class="heading mb-3">@ViewData["Title"]</h1>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container py-5">
+            @RenderBody()
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    <footer class="section footer-section">
+        <div class="container">
+            <div class="row pt-5">
+                <p class="col-md-12 text-center">
+                    Copyright &copy; @DateTime.Now.Year Innora Hotels | Developed by <a href="https://www.linkedin.com/in/david-dimitriev" target="_blank" class="text-primary">David Dimitriev</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/template/js/jquery-3.3.1.min.js"></script>
+    <script src="~/template/js/jquery-migrate-3.0.1.min.js"></script>
+    <script src="~/template/js/popper.min.js"></script>
+    <script src="~/template/js/bootstrap.min.js"></script>
+    <script src="~/template/js/owl.carousel.min.js"></script>
+    <script src="~/template/js/jquery.stellar.min.js"></script>
+    <script src="~/template/js/jquery.fancybox.min.js"></script>
+    <script src="~/template/js/aos.js"></script>
+    <script src="~/template/js/bootstrap-datepicker.js"></script>
+    <script src="~/template/js/jquery.timepicker.min.js"></script>
+    <script src="~/template/js/main.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

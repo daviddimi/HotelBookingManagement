@@ -1,0 +1,32 @@
+@model HotelBookingManagement.Models.Room
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Room</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Room number</dt>
+        <dd class="col-sm-10">@Model.RoomNumber</dd>
+
+        <dt class="col-sm-2">Floor</dt>
+        <dd class="col-sm-10">@Model.Floor</dd>
+
+        <dt class="col-sm-2">Available</dt>
+        <dd class="col-sm-10">@(Model.IsAvailable ? "Yes" : "No")</dd>
+
+        <dt class="col-sm-2">Hotel</dt>
+        <dd class="col-sm-10">@Model.Hotel?.Name</dd>
+
+        <dt class="col-sm-2">Room type</dt>
+        <dd class="col-sm-10">@Model.RoomType?.Name</dd>
+    </dl>
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

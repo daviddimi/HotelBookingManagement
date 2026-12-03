@@ -1,0 +1,28 @@
+﻿@model HotelBookingManagement.ML.ModelMetrics?
+@{
+    ViewData["Title"] = "ML Model";
+}
+
+<h1>Cancellation Prediction Model</h1>
+
+@if (Model == null)
+{
+    <div class="alert alert-warning">No model has been trained yet. Click Retrain to create one.</div>
+}
+else
+{
+    <table class="table" style="max-width: 500px;">
+        <tr><th>Accuracy</th><td>@Model.Accuracy.ToString("P1")</td></tr>
+        <tr><th>F1 score</th><td>@Model.F1Score.ToString("0.000")</td></tr>
+        <tr><th>AUC</th><td>@Model.Auc.ToString("0.000")</td></tr>
+        <tr><th>Precision</th><td>@Model.Precision.ToString("P1")</td></tr>
+        <tr><th>Recall</th><td>@Model.Recall.ToString("P1")</td></tr>
+        <tr><th>Train rows</th><td>@Model.TrainRows</td></tr>
+        <tr><th>Test rows</th><td>@Model.TestRows</td></tr>
+        <tr><th>Trained on</th><td>@Model.TrainedOn.ToString("dd.MM.yyyy HH:mm")</td></tr>
+    </table>
+}
+
+<form asp-action="Retrain" method="post">
+    <button type="submit" class="btn btn-primary">Retrain model</button>
+</form>

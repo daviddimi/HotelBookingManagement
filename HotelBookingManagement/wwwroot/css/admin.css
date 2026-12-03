@@ -1,0 +1,32 @@
+﻿body {
+    font-family: "Roboto", Arial, sans-serif;
+    background: #f4f5f7;
+}
+
+h1, h2, h3, .navbar-brand {
+    font-family: "Playfair Display", serif;
+}
+
+.btn-primary {
+    background-color: #fd7e14;
+    border-color: #fd7e14;
+    color: #fff;
+}
+
+    .btn-primary:hover {
+        background-color: #e96b02;
+        border-color: #e96b02;
+        color: #fff;
+    }
+
+a {
+    color: #e96b02;
+}
+
+.navbar-dark .nav-link.text-dark {
+    color: rgba(255, 255, 255, .85) !important;
+}
+
+    .navbar-dark .nav-link.text-dark:hover {
+        color: #fff !important;
+    }

@@ -1,0 +1,34 @@
+@model HotelBookingManagement.Models.Room
+
+@{
+    ViewData["Title"] = "Delete room";
+}
+
+<h1>Delete room</h1>
+
+<h3>Are you sure you want to delete this room?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">@Html.DisplayNameFor(model => model.RoomNumber)</dt>
+        <dd class="col-sm-10">@Model.RoomNumber</dd>
+
+        <dt class="col-sm-2">Floor</dt>
+        <dd class="col-sm-10">@Model.Floor</dd>
+
+        <dt class="col-sm-2">Available</dt>
+        <dd class="col-sm-10">@(Model.IsAvailable ? "Yes" : "No")</dd>
+
+        <dt class="col-sm-2">Hotel</dt>
+        <dd class="col-sm-10">@Model.Hotel?.Name</dd>
+
+        <dt class="col-sm-2">Room type</dt>
+        <dd class="col-sm-10">@Model.RoomType?.Name</dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Delete" class="btn btn-danger" /> |
+        <a asp-action="Index">Back to List</a>
+    </form>
+</div>

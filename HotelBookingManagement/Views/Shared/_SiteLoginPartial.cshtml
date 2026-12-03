@@ -1,0 +1,19 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using HotelBookingManagement.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <li><a asp-area="Identity" asp-page="/Account/Manage/Index">Hello @UserManager.GetUserName(User)</a></li>
+    <li>
+        <a href="#" onclick="document.getElementById('logoutForm').submit(); return false;">Logout</a>
+        <form id="logoutForm" class="d-none" method="post" asp-area="Identity" asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"></form>
+    </li>
+}
+else
+{
+    <li><a asp-area="Identity" asp-page="/Account/Register">Register</a></li>
+    <li><a asp-area="Identity" asp-page="/Account/Login">Login</a></li>
+}

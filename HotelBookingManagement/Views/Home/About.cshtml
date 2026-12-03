@@ -1,0 +1,97 @@
+﻿@{
+    ViewData["Title"] = "About Us";
+}
+
+<!-- OUR STORY -->
+<div class="row align-items-center mb-5">
+    <div class="col-md-6 mb-4 mb-md-0" data-aos="fade-up">
+        <img src="~/template/images/img_2.jpg" alt="Our hotel" class="img-fluid rounded" />
+    </div>
+    <div class="col-md-6" data-aos="fade-up">
+        <h2 class="heading">Our Story</h2>
+        <p>
+            Innora Hotels started with a simple idea: booking a hotel should be easy, clear and trustworthy.
+            We built a reservation platform where guests can browse hotels, compare rooms, make and cancel
+            reservations, and share honest reviews after their stay.
+        </p>
+        <p>
+            For hotel managers, the platform offers a dedicated administration area to manage hotels, room types,
+            rooms and amenities, and to keep track of every booking in one place.
+        </p>
+        <p>
+            Behind the scenes, a machine-learning model trained on thousands of real hotel bookings estimates
+            how likely a reservation is to be cancelled, helping managers plan their capacity.
+        </p>
+    </div>
+</div>
+
+<!-- VALUES -->
+<div class="row justify-content-center text-center mb-4">
+    <div class="col-md-7">
+        <h2 class="heading" data-aos="fade-up">What We Stand For</h2>
+    </div>
+</div>
+<div class="row text-center mb-5">
+    <div class="col-md-4 mb-4" data-aos="fade-up">
+        <span class="fa fa-handshake-o text-primary" style="font-size: 2.5rem;"></span>
+        <h3 class="mt-3">Transparency</h3>
+        <p>Clear prices, clear room descriptions and real guest reviews, with no hidden surprises.</p>
+    </div>
+    <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <span class="fa fa-heart text-primary" style="font-size: 2.5rem;"></span>
+        <h3 class="mt-3">Comfort</h3>
+        <p>We want every guest to feel at home, whether they stay for a night or for a week.</p>
+    </div>
+    <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+        <span class="fa fa-lock text-primary" style="font-size: 2.5rem;"></span>
+        <h3 class="mt-3">Privacy</h3>
+        <p>Your account and your reservations belong to you and are protected by secure login.</p>
+    </div>
+</div>
+
+<!-- HOW THE PREDICTION WORKS -->
+<div class="row align-items-center mb-5">
+    <div class="col-md-6 order-md-2 mb-4 mb-md-0" data-aos="fade-up">
+        <img src="~/template/images/img_3.jpg" alt="Hotel interior" class="img-fluid rounded" />
+    </div>
+    <div class="col-md-6 order-md-1" data-aos="fade-up">
+        <h2 class="heading">Smarter Planning</h2>
+        <p>
+            Our cancellation predictor looks at details such as how far in advance a booking was made,
+            the length of the stay, the number of guests, the deposit type and the guest's booking history.
+        </p>
+        <p>
+            From these details, the model gives a simple answer, likely to cancel or not, together with a probability.
+            It is an estimate to support planning. It never blocks or changes a reservation.
+        </p>
+        <p>
+            Administrators can retrain the model with fresh data and review its accuracy at any time.
+        </p>
+    </div>
+</div>
+
+<!-- TECHNOLOGY -->
+<div class="row justify-content-center text-center mb-4">
+    <div class="col-md-7">
+        <h2 class="heading" data-aos="fade-up">Built With</h2>
+        <p data-aos="fade-up">This platform is a university project, built with modern Microsoft technologies.</p>
+    </div>
+</div>
+<div class="row text-center">
+    <div class="col-6 col-md-3 mb-4" data-aos="fade-up">
+        <h4>ASP.NET Core MVC</h4>
+        <p>The web application and its pages.</p>
+    </div>
+    <div class="col-6 col-md-3 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <h4>Entity Framework Core</h4>
+        <p>The database and its relations.</p>
+    </div>
+    <div class="col-6 col-md-3 mb-4" data-aos="fade-up" data-aos-delay="200">
+        <h4>ASP.NET Identity</h4>
+        <p>Accounts, login and roles.</p>
+    </div>
+    <div class="col-6 col-md-3 mb-4" data-aos="fade-up" data-aos-delay="300">
+        <h4>ML.NET</h4>
+        <p>The cancellation prediction model.</p>
+    </div>
+</div>
