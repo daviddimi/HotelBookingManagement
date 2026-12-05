@@ -14,5 +14,9 @@ namespace HotelBookingManagement.Services
 
         // One saved prediction, or null if the id does not exist
         Task<PredictionHistory?> GetByIdAsync(int id);
+
+
+        // The user's predictions, newest first
+        Task<List<PredictionHistory>> GetForUserAsync(string userId);
     }
 }

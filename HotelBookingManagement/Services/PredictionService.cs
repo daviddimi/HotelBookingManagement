@@ -28,10 +28,21 @@ namespace HotelBookingManagement.Services
             return _trainer.ModelExists();
         }
 
+
         public async Task<PredictionHistory?> GetByIdAsync(int id)
         {
             return await _context.PredictionHistories.FirstOrDefaultAsync(p => p.Id == id);
         }
+
+        public async Task<List<PredictionHistory>> GetForUserAsync(string userId)
+        {
+            return await _context.PredictionHistories
+                .AsNoTracking()
+                .Where(p => p.UserId == userId)
+                .OrderByDescending(p => p.CreatedOn)
+                .ToListAsync();
+        }
+
 
         public async Task<PredictionHistory> PredictAsync(PredictionInputViewModel input, string userId)
         {

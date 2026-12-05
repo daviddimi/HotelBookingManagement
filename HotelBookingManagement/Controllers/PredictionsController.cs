@@ -69,5 +69,18 @@ namespace HotelBookingManagement.Controllers
 
             return View(prediction);
         }
+
+        // GET: /Predictions/History
+        public async Task<IActionResult> History()
+        {
+            string? userId = _userManager.GetUserId(User);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            List<PredictionHistory> predictions = await _predictionService.GetForUserAsync(userId);
+            return View(predictions);
+        }
     }
 }
