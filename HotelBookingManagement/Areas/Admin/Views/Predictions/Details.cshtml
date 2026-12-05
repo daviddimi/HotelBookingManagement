@@ -1,0 +1,13 @@
+﻿@model PredictionHistory
+@{
+    ViewData["Title"] = "Prediction Details";
+}
+
+<h1>Prediction Details</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <partial name="_PredictionResult" model="Model" />
+        <a asp-action="Index" class="btn btn-secondary">Back to list</a>
+    </div>
+</div>

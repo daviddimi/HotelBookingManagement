@@ -1,0 +1,46 @@
+﻿@model List<PredictionHistory>
+@{
+    ViewData["Title"] = "Predictions";
+}
+
+<h1>Predictions</h1>
+<p class="text-muted">All cancellation predictions made by users (@Model.Count total).</p>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>User</th>
+            <th>Hotel</th>
+            <th>Lead time</th>
+            <th>Result</th>
+            <th>Probability</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (PredictionHistory prediction in Model)
+        {
+            <tr>
+                <td>@prediction.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@prediction.User.Email</td>
+                <td>@prediction.HotelType</td>
+                <td>@prediction.LeadTime days</td>
+                <td>
+                    @if (prediction.PredictedCancel)
+                    {
+                        <span class="badge bg-danger">Cancel</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Stay</span>
+                    }
+                </td>
+                <td>@((int)Math.Round(prediction.Probability * 100))%</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@prediction.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -43,6 +43,14 @@ namespace HotelBookingManagement.Services
                 .ToListAsync();
         }
 
+        public async Task<List<PredictionHistory>> GetAllAsync()
+        {
+            return await _context.PredictionHistories
+                .AsNoTracking()
+                .Include(p => p.User)
+                .OrderByDescending(p => p.CreatedOn)
+                .ToListAsync();
+        }
 
         public async Task<PredictionHistory> PredictAsync(PredictionInputViewModel input, string userId)
         {
