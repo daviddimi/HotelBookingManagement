@@ -26,26 +26,84 @@ namespace HotelBookingManagement.Services
 
             if (search.CheckIn != null && search.CheckOut != null)
             {
-                DateTime checkIn = search.CheckIn.Value.Date;
-                DateTime checkOut = search.CheckOut.Value.Date;
-                int guests = search.Guests;
-
-                // Keep hotels with at least one room that is big enough and has no
-                // active booking overlapping the dates
-                query = query.Where(h => h.Rooms.Any(r =>
-                    r.IsAvailable
-                    && r.RoomType != null
-                    && r.RoomType.Capacity >= guests
-                    && r.Bookings.Any(b =>
-                        b.Status != BookingStatus.Cancelled
-                        && b.CheckIn < checkOut
-                        && checkIn < b.CheckOut) == false));
+                // Hotels that have at least one free room for the stay
+                IQueryable<int> freeHotelIds = FreeRooms(search.CheckIn.Value, search.CheckOut.Value, search.Guests)
+                    .Select(r => r.HotelId);
+                query = query.Where(h => freeHotelIds.Contains(h.Id));
             }
 
             return await query
                 .OrderByDescending(h => h.Stars)
                 .ThenBy(h => h.Name)
                 .ToListAsync();
+        }
+
+        public async Task<Hotel?> GetDetailsAsync(int id)
+        {
+            return await _context.Hotels
+                .AsNoTracking()
+                .Include(h => h.Amenities)
+                .Include(h => h.Reviews)
+                    .ThenInclude(r => r.User)
+                .FirstOrDefaultAsync(h => h.Id == id);
+        }
+
+        public async Task<List<RoomOfferViewModel>> GetRoomOffersAsync(int hotelId, HotelSearchViewModel search)
+        {
+            IQueryable<Room> rooms = _context.Rooms.Where(r => r.IsAvailable);
+            int nights = 0;
+
+            if (search.CheckIn != null && search.CheckOut != null)
+            {
+                rooms = FreeRooms(search.CheckIn.Value, search.CheckOut.Value, search.Guests);
+                nights = (search.CheckOut.Value.Date - search.CheckIn.Value.Date).Days;
+            }
+
+            List<Room> hotelRooms = await rooms
+                .AsNoTracking()
+                .Include(r => r.RoomType)
+                .Where(r => r.HotelId == hotelId)
+                .ToListAsync();
+
+            // One offer per room type, cheapest first
+            List<RoomOfferViewModel> offers = new List<RoomOfferViewModel>();
+            foreach (IGrouping<int, Room> group in hotelRooms.GroupBy(r => r.RoomTypeId))
+            {
+                RoomType? roomType = group.First().RoomType;
+                if (roomType == null)
+                {
+                    continue;
+                }
+
+                RoomOfferViewModel offer = new RoomOfferViewModel();
+                offer.RoomTypeId = roomType.Id;
+                offer.RoomTypeName = roomType.Name;
+                offer.Capacity = roomType.Capacity;
+                offer.PricePerNight = roomType.BasePricePerNight;
+                offer.FreeRooms = group.Count();
+                offer.Nights = nights;
+                offer.TotalPrice = roomType.BasePricePerNight * nights;
+                offers.Add(offer);
+            }
+
+            return offers.OrderBy(o => o.PricePerNight).ToList();
+        }
+
+        // Rooms that are active, big enough and have no active booking overlapping the stay.
+        // Two stays overlap when each one starts before the other one ends.
+        private IQueryable<Room> FreeRooms(DateTime checkIn, DateTime checkOut, int guests)
+        {
+            DateTime from = checkIn.Date;
+            DateTime to = checkOut.Date;
+
+            return _context.Rooms.Where(r =>
+                r.IsAvailable
+                && r.RoomType != null
+                && r.RoomType.Capacity >= guests
+                && r.Bookings.Any(b =>
+                    b.Status != BookingStatus.Cancelled
+                    && b.CheckIn < to
+                    && from < b.CheckOut) == false);
         }
     }
 }
