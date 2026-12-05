@@ -1,0 +1,21 @@
+﻿@model Hotel
+@{
+    // Hotels have no photos yet, so each one gets one of the 5 template images by its id
+    string image = "img_" + (Model.Id % 5 + 1) + ".jpg";
+}
+
+<a asp-area="" asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.Id" class="room">
+    <figure class="img-wrap">
+        <img src="~/template/images/@image" alt="@Model.Name" class="img-fluid mb-3" />
+    </figure>
+    <div class="p-3 text-center room-info">
+        <h2>@Model.Name</h2>
+        <span class="text-uppercase letter-spacing-1">@Model.City</span>
+        <div class="mt-2">
+            @for (int star = 0; star < Model.Stars; star++)
+            {
+                <span class="fa fa-star text-primary"></span>
+            }
+        </div>
+    </div>
+</a>

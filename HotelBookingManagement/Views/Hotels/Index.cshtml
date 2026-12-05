@@ -1,0 +1,27 @@
+﻿@model HotelListViewModel
+@{
+    ViewData["Title"] = "Hotels";
+}
+
+<partial name="_SearchForm" model="Model.Search" />
+
+@if (Model.Hotels.Count == 0)
+{
+    <p class="text-center mt-5">No hotels match your search. Try another city or other dates.</p>
+}
+else
+{
+    <p class="mt-4 mb-4">@Model.Hotels.Count hotel(s) found</p>
+    <div class="row">
+        @foreach (Hotel hotel in Model.Hotels)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <partial name="_HotelCard" model="hotel" />
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -2,8 +2,6 @@
 @{
     ViewData["Title"] = "Home";
     ViewData["FullHero"] = true;
-    string[] images = { "img_1.jpg", "img_2.jpg", "img_3.jpg" };
-    int counter = 0;
 
     var faqs = new[]
     {
@@ -26,6 +24,9 @@
             <div class="col-md-10 text-center" data-aos="fade-up">
                 <span class="custom-caption text-uppercase text-white d-block mb-3">Welcome to Innora Hotels</span>
                 <h1 class="heading">A Best Place To Stay</h1>
+                <div class="mt-5">
+                    <partial name="_SearchForm" model="new HotelSearchViewModel()" />
+                </div>
             </div>
         </div>
     </div>
@@ -98,27 +99,10 @@
             </div>
         </div>
         <div class="row">
-            @foreach (var hotel in Model)
+            @foreach (Hotel hotel in Model)
             {
-                string image = images[counter % images.Length];
-                counter++;
-
                 <div class="col-md-6 col-lg-4" data-aos="fade-up">
-                    <a href="#" class="room">
-                        <figure class="img-wrap">
-                            <img src="~/template/images/@image" alt="@hotel.Name" class="img-fluid mb-3" />
-                        </figure>
-                        <div class="p-3 text-center room-info">
-                            <h2>@hotel.Name</h2>
-                            <span class="text-uppercase letter-spacing-1">@hotel.City</span>
-                            <div class="mt-2">
-                                @for (int star = 0; star < hotel.Stars; star++)
-                                {
-                                    <span class="fa fa-star text-primary"></span>
-                                }
-                            </div>
-                        </div>
-                    </a>
+                    <partial name="_HotelCard" model="hotel" />
                 </div>
             }
         </div>
@@ -223,8 +207,13 @@
                 <h2 class="text-white font-weight-bold">A Best Place To Stay. Reserve Now!</h2>
             </div>
             <div class="col-12 col-md-6 text-center text-md-right" data-aos="fade-up" data-aos-delay="200">
-                <a href="#" class="btn btn-outline-white-primary py-3 text-white px-5">Reserve Now</a>
+                <a asp-controller="Hotels" asp-action="Index" class="btn btn-outline-white-primary py-3 text-white px-5">Reserve Now</a>
             </div>
         </div>
     </div>
 </section>
+
+            
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
