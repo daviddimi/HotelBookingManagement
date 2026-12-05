@@ -3,6 +3,7 @@ using HotelBookingManagement.ML;
 using HotelBookingManagement.Models;
 using HotelBookingManagement.ViewModels;
 using Microsoft.Extensions.ML;
+using Microsoft.EntityFrameworkCore;
 
 namespace HotelBookingManagement.Services
 {
@@ -25,6 +26,11 @@ namespace HotelBookingManagement.Services
         public bool IsModelReady()
         {
             return _trainer.ModelExists();
+        }
+
+        public async Task<PredictionHistory?> GetByIdAsync(int id)
+        {
+            return await _context.PredictionHistories.FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<PredictionHistory> PredictAsync(PredictionInputViewModel input, string userId)

@@ -10,5 +10,9 @@ namespace HotelBookingManagement.Services
 
         // False when MLModels/model.zip does not exist yet (the admin must train first)
         bool IsModelReady();
+
+
+        // One saved prediction, or null if the id does not exist
+        Task<PredictionHistory?> GetByIdAsync(int id);
     }
 }
