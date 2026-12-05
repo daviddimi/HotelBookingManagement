@@ -44,6 +44,10 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Always use en-US, so "90.5" means the same thing in the browser and on the server
+app.UseRequestLocalization("en-US");
+
 app.UseRouting();
 
 app.UseAuthorization();
