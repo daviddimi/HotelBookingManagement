@@ -164,6 +164,9 @@ namespace HotelBookingManagement.Migrations
                     b.Property<int>("SpecialRequests")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("TotalPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");

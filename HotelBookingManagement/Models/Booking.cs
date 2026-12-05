@@ -20,6 +20,9 @@ namespace HotelBookingManagement.Models
         public int SpecialRequests { get; set; }
         [Precision(18,2)]
         public decimal TotalPrice { get; set; }
+
+        // New bookings start as Confirmed; cancelling only changes the status, the row stays
+        public BookingStatus Status { get; set; } = BookingStatus.Confirmed;
         public Payment? Payment { get; set; }
 
         public string UserId { get; set; } = string.Empty;
