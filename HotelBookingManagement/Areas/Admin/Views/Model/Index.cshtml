@@ -1,6 +1,21 @@
 ﻿@model HotelBookingManagement.ML.ModelMetrics?
+@using System.Text.Json
 @{
     ViewData["Title"] = "ML Model";
+
+    // The 5 metrics as 0..100, in the same order as the chart labels
+    double[] chartValues = new double[0];
+    if (Model != null)
+    {
+        chartValues = new double[]
+        {
+            Math.Round(Model.Accuracy * 100, 1),
+            Math.Round(Model.F1Score * 100, 1),
+            Math.Round(Model.Auc * 100, 1),
+            Math.Round(Model.Precision * 100, 1),
+            Math.Round(Model.Recall * 100, 1)
+        };
+    }
 }
 
 <h1>Cancellation Prediction Model</h1>
@@ -11,18 +26,48 @@
 }
 else
 {
-    <table class="table" style="max-width: 500px;">
-        <tr><th>Accuracy</th><td>@Model.Accuracy.ToString("P1")</td></tr>
-        <tr><th>F1 score</th><td>@Model.F1Score.ToString("0.000")</td></tr>
-        <tr><th>AUC</th><td>@Model.Auc.ToString("0.000")</td></tr>
-        <tr><th>Precision</th><td>@Model.Precision.ToString("P1")</td></tr>
-        <tr><th>Recall</th><td>@Model.Recall.ToString("P1")</td></tr>
-        <tr><th>Train rows</th><td>@Model.TrainRows</td></tr>
-        <tr><th>Test rows</th><td>@Model.TestRows</td></tr>
-        <tr><th>Trained on</th><td>@Model.TrainedOn.ToString("dd.MM.yyyy HH:mm")</td></tr>
-    </table>
+    <div class="row">
+        <div class="col-lg-5">
+            <table class="table">
+                <tr><th>Accuracy</th><td>@Model.Accuracy.ToString("P1")</td></tr>
+                <tr><th>F1 score</th><td>@Model.F1Score.ToString("0.000")</td></tr>
+                <tr><th>AUC</th><td>@Model.Auc.ToString("0.000")</td></tr>
+                <tr><th>Precision</th><td>@Model.Precision.ToString("P1")</td></tr>
+                <tr><th>Recall</th><td>@Model.Recall.ToString("P1")</td></tr>
+                <tr><th>Train rows</th><td>@Model.TrainRows</td></tr>
+                <tr><th>Test rows</th><td>@Model.TestRows</td></tr>
+                <tr><th>Trained on</th><td>@Model.TrainedOn.ToString("dd.MM.yyyy HH:mm")</td></tr>
+            </table>
+        </div>
+        <div class="col-lg-7 mb-4">
+            <canvas id="metricsChart"></canvas>
+        </div>
+    </div>
 }
 
 <form asp-action="Retrain" method="post">
     <button type="submit" class="btn btn-primary">Retrain model</button>
 </form>
+
+@section Scripts {
+    @if (Model != null)
+    {
+        <script src="~/lib/chart.js/chart.umd.min.js"></script>
+        <script>
+            // Values come from the server as a JSON array
+            const values = @Html.Raw(JsonSerializer.Serialize(chartValues));
+
+            new Chart(document.getElementById('metricsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Accuracy', 'F1 score', 'AUC', 'Precision', 'Recall'],
+                    datasets: [{ label: 'Score (%)', data: values, backgroundColor: '#0d6efd' }]
+                },
+                options: {
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        </script>
+    }
+}
