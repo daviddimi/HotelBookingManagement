@@ -23,6 +23,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 builder.Services.AddScoped<IModelTrainerService, ModelTrainerService>();
 builder.Services.AddScoped<IPredictionService, PredictionService>();
 
+builder.Services.AddScoped<IHotelService, HotelService>();
+
 builder.Services.AddPredictionEnginePool<ModelInput, ModelOutput>()
     .FromFile(modelName: "CancelModel",
               filePath: Path.Combine(builder.Environment.ContentRootPath, "MLModels", "model.zip"),
