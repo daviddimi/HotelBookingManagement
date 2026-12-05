@@ -1,0 +1,28 @@
+﻿@model PredictionHistory
+@{
+    // Probability is 0..1, show it as a whole percent
+    int percent = (int)Math.Round(Model.Probability * 100);
+    string alertClass = Model.PredictedCancel ? "alert-danger" : "alert-success";
+    string verdict = Model.PredictedCancel ? "Likely to be cancelled" : "Likely to stay";
+}
+
+<div class="alert @alertClass">
+    <h4 class="alert-heading">@verdict</h4>
+    <p class="mb-0">Cancellation probability: <strong>@percent%</strong></p>
+</div>
+
+<table class="table table-sm mb-4">
+    <tbody>
+        <tr><th>Hotel type</th><td>@Model.HotelType</td></tr>
+        <tr><th>Deposit type</th><td>@Model.DepositType</td></tr>
+        <tr><th>Market segment</th><td>@Model.MarketSegment</td></tr>
+        <tr><th>Lead time</th><td>@Model.LeadTime days</td></tr>
+        <tr><th>Nights</th><td>@Model.StaysInWeekendNights weekend + @Model.StaysInWeekNights week</td></tr>
+        <tr><th>Guests</th><td>@Model.Adults adults, @Model.Children children</td></tr>
+        <tr><th>Previous cancellations</th><td>@Model.PreviousCancellations</td></tr>
+        <tr><th>Repeated guest</th><td>@(Model.IsRepeatedGuest ? "Yes" : "No")</td></tr>
+        <tr><th>Average daily rate</th><td>@Model.Adr.ToString("0.00")</td></tr>
+        <tr><th>Special requests</th><td>@Model.TotalOfSpecialRequests</td></tr>
+        <tr><th>Predicted on</th><td>@Model.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td></tr>
+    </tbody>
+</table>
