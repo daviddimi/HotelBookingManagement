@@ -2,9 +2,15 @@
 @{
     // Hotels have no photos yet, so each one gets one of the 5 template images by its id
     string image = "img_" + (Model.Id % 5 + 1) + ".jpg";
+
+    // Keep the chosen stay when the user opens the hotel (empty on the home page)
+    string? checkIn = Context.Request.Query["CheckIn"];
+    string? checkOut = Context.Request.Query["CheckOut"];
+    string? guests = Context.Request.Query["Guests"];
 }
 
-<a asp-area="" asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.Id" class="room">
+<a asp-area="" asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.Id"
+   asp-route-CheckIn="@checkIn" asp-route-CheckOut="@checkOut" asp-route-Guests="@guests" class="room">
     <figure class="img-wrap">
         <img src="~/template/images/@image" alt="@Model.Name" class="img-fluid mb-3" />
     </figure>

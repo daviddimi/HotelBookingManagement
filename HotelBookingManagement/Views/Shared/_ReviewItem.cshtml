@@ -1,0 +1,20 @@
+﻿@model Review
+@{
+    // Show the first name, or the part of the user name before "@", never the full email
+    string author = Model.User.FirstName;
+    if (string.IsNullOrWhiteSpace(author))
+    {
+        author = (Model.User.UserName ?? "Guest").Split('@')[0];
+    }
+}
+
+<div class="border-bottom pb-3 mb-3">
+    <div class="mb-1">
+        @for (int star = 0; star < Model.Rating; star++)
+        {
+            <span class="fa fa-star text-primary"></span>
+        }
+    </div>
+    <p class="mb-1">@Model.Comment</p>
+    <small class="text-muted">@author, @Model.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy")</small>
+</div>

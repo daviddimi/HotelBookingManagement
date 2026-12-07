@@ -10,6 +10,7 @@ namespace HotelBookingManagement.Services
         Task<List<Hotel>> SearchAsync(HotelSearchViewModel search);
 
 
+
         // One hotel with its amenities and reviews, or null if the id does not exist
         Task<Hotel?> GetDetailsAsync(int id);
 

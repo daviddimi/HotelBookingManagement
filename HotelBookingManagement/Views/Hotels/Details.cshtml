@@ -1,0 +1,133 @@
+﻿@model HotelDetailsViewModel
+@{
+    ViewData["Title"] = Model.Hotel.Name;
+    string image = "img_" + (Model.Hotel.Id % 5 + 1) + ".jpg";
+    string today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<!-- HOTEL -->
+<div class="row mb-5">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <img src="~/template/images/@image" alt="@Model.Hotel.Name" class="img-fluid rounded" />
+    </div>
+    <div class="col-lg-6">
+        <div class="mb-2">
+            @for (int star = 0; star < Model.Hotel.Stars; star++)
+            {
+                <span class="fa fa-star text-primary"></span>
+            }
+        </div>
+        <p class="text-uppercase mb-1">@Model.Hotel.City</p>
+        <p class="text-muted">@Model.Hotel.Address</p>
+
+        @if (Model.AverageRating != null)
+        {
+            <p><strong>@Model.AverageRating.Value.ToString("0.0")</strong> / 5 from @Model.Hotel.Reviews.Count review(s)</p>
+        }
+
+        <p>@Model.Hotel.Description</p>
+
+        @if (Model.Hotel.Amenities.Count > 0)
+        {
+            <h5 class="mt-4">Amenities</h5>
+            <div>
+                @foreach (Amenity amenity in Model.Hotel.Amenities.OrderBy(a => a.Name))
+                {
+                    <span class="badge badge-light border mr-1 mb-1 p-2">@amenity.Name</span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ROOMS -->
+<h2 class="heading mb-4">Rooms</h2>
+
+<form asp-action="Details" asp-route-id="@Model.Hotel.Id" method="get" class="mb-4">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="form-row align-items-end">
+        <div class="form-group col-md-3">
+            <label asp-for="Search.CheckIn"></label>
+            <input asp-for="Search.CheckIn" class="form-control" min="@today" />
+        </div>
+        <div class="form-group col-md-3">
+            <label asp-for="Search.CheckOut"></label>
+            <input asp-for="Search.CheckOut" class="form-control" min="@today" />
+        </div>
+        <div class="form-group col-md-3">
+            <label asp-for="Search.Guests"></label>
+            <input asp-for="Search.Guests" class="form-control" />
+        </div>
+        <div class="form-group col-md-3">
+            <button type="submit" class="btn btn-primary btn-block">Check availability</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.Offers.Count == 0)
+{
+    @if (Model.HasDates)
+    {
+        <p>No free rooms for these dates and guests. Try other dates.</p>
+    }
+    else
+    {
+        <p>This hotel has no rooms yet.</p>
+    }
+}
+else
+{
+    @if (Model.HasDates == false)
+    {
+        <p class="text-muted">Choose your dates to see the free rooms and the total price.</p>
+    }
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Room type</th>
+                <th>Sleeps</th>
+                <th>Price per night</th>
+                @if (Model.HasDates)
+                {
+                    <th>Total for @Model.Offers[0].Nights night(s)</th>
+                    <th>Free rooms</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (RoomOfferViewModel offer in Model.Offers)
+            {
+                <tr>
+                    <td>@offer.RoomTypeName</td>
+                    <td>@offer.Capacity</td>
+                    <td>@offer.PricePerNight.ToString("0.00") €</td>
+                    @if (Model.HasDates)
+                    {
+                        <td><strong>@offer.TotalPrice.ToString("0.00") €</strong></td>
+                        <td>@offer.FreeRooms</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<!-- REVIEWS -->
+<h2 class="heading mt-5 mb-4">Reviews</h2>
+
+@if (Model.Hotel.Reviews.Count == 0)
+{
+    <p>No reviews yet.</p>
+}
+else
+{
+    @foreach (Review review in Model.Hotel.Reviews.OrderByDescending(r => r.CreatedOn))
+    {
+        <partial name="_ReviewItem" model="review" />
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
