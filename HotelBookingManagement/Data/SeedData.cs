@@ -20,6 +20,7 @@ namespace HotelBookingManagement.Data
 
             await SeedHistoricalBookingsAsync(context, contentRoot);
 
+            await DemoData.SeedAsync(context, userManager);
         }
 
         private static async Task SeedRolesAsync(RoleManager<IdentityRole> roleManager)
