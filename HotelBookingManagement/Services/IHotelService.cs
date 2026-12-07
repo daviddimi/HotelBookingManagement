@@ -16,5 +16,9 @@ namespace HotelBookingManagement.Services
 
         // The room types of a hotel; with dates, only free ones, with the total price
         Task<List<RoomOfferViewModel>> GetRoomOffersAsync(int hotelId, HotelSearchViewModel search);
+
+
+        // One free room of this type in this hotel for the stay, or null if all are taken
+        Task<Room?> FindFreeRoomAsync(int hotelId, int roomTypeId, DateTime checkIn, DateTime checkOut, int guests);
     }
 }

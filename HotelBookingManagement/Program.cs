@@ -24,6 +24,7 @@ builder.Services.AddScoped<IModelTrainerService, ModelTrainerService>();
 builder.Services.AddScoped<IPredictionService, PredictionService>();
 
 builder.Services.AddScoped<IHotelService, HotelService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 builder.Services.AddPredictionEnginePool<ModelInput, ModelOutput>()
     .FromFile(modelName: "CancelModel",

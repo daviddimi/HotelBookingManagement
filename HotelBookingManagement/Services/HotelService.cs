@@ -89,6 +89,17 @@ namespace HotelBookingManagement.Services
             return offers.OrderBy(o => o.PricePerNight).ToList();
         }
 
+        public async Task<Room?> FindFreeRoomAsync(int hotelId, int roomTypeId, DateTime checkIn, DateTime checkOut, int guests)
+        {
+            return await FreeRooms(checkIn, checkOut, guests)
+                .AsNoTracking()
+                .Include(r => r.RoomType)
+                .Where(r => r.HotelId == hotelId && r.RoomTypeId == roomTypeId)
+                .OrderBy(r => r.RoomNumber)
+                .FirstOrDefaultAsync();
+        }
+
+
         // Rooms that are active, big enough and have no active booking overlapping the stay.
         // Two stays overlap when each one starts before the other one ends.
         private IQueryable<Room> FreeRooms(DateTime checkIn, DateTime checkOut, int guests)

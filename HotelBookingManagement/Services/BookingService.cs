@@ -1,0 +1,92 @@
+﻿using HotelBookingManagement.Data;
+using HotelBookingManagement.Models;
+using HotelBookingManagement.ViewModels;
+using Microsoft.EntityFrameworkCore;
+
+namespace HotelBookingManagement.Services
+{
+    public class BookingService : IBookingService
+    {
+        private readonly ApplicationDbContext _context;
+        private readonly IHotelService _hotelService;
+
+        public BookingService(ApplicationDbContext context, IHotelService hotelService)
+        {
+            _context = context;
+            _hotelService = hotelService;
+        }
+
+        public async Task<bool> FillDetailsAsync(BookingCreateViewModel model)
+        {
+            // The hotel must really have rooms of this type
+            Room? room = await _context.Rooms
+                .AsNoTracking()
+                .Include(r => r.Hotel)
+                .Include(r => r.RoomType)
+                .FirstOrDefaultAsync(r => r.HotelId == model.HotelId && r.RoomTypeId == model.RoomTypeId);
+
+            if (room == null || room.Hotel == null || room.RoomType == null)
+            {
+                return false;
+            }
+
+            model.HotelName = room.Hotel.Name;
+            model.RoomTypeName = room.RoomType.Name;
+            model.Capacity = room.RoomType.Capacity;
+            model.PricePerNight = room.RoomType.BasePricePerNight;
+            model.Nights = 0;
+            model.TotalPrice = 0;
+
+            if (model.CheckIn != null && model.CheckOut != null && model.CheckOut.Value.Date > model.CheckIn.Value.Date)
+            {
+                model.Nights = (model.CheckOut.Value.Date - model.CheckIn.Value.Date).Days;
+                model.TotalPrice = model.PricePerNight * model.Nights;
+            }
+
+            return true;
+        }
+
+        public async Task<Booking?> CreateAsync(BookingCreateViewModel model, string userId)
+        {
+            if (model.CheckIn == null || model.CheckOut == null)
+            {
+                return null;
+            }
+
+            DateTime checkIn = model.CheckIn.Value.Date;
+            DateTime checkOut = model.CheckOut.Value.Date;
+            int guests = model.Adults + model.Children;
+
+            Room? room = await _hotelService.FindFreeRoomAsync(model.HotelId, model.RoomTypeId, checkIn, checkOut, guests);
+            if (room == null || room.RoomType == null)
+            {
+                return null;
+            }
+
+            // The price comes from the database, never from the form
+            int nights = (checkOut - checkIn).Days;
+
+            Booking booking = new Booking();
+            booking.CheckIn = checkIn;
+            booking.CheckOut = checkOut;
+            booking.Adults = model.Adults;
+            booking.Children = model.Children;
+            booking.SpecialRequests = model.SpecialRequests;
+            booking.TotalPrice = room.RoomType.BasePricePerNight * nights;
+            booking.Status = BookingStatus.Confirmed;
+            booking.UserId = userId;
+            booking.RoomId = room.Id;
+
+            Payment payment = new Payment();
+            payment.Amount = booking.TotalPrice;
+            payment.Method = model.PaymentMethod;
+            payment.PaidOn = DateTime.UtcNow;
+            booking.Payment = payment;
+
+            _context.Bookings.Add(booking);
+            await _context.SaveChangesAsync();
+
+            return booking;
+        }
+    }
+}
