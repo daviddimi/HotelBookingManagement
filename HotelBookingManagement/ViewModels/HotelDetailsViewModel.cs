@@ -9,6 +9,10 @@ namespace HotelBookingManagement.ViewModels
         public HotelSearchViewModel Search { get; set; } = new HotelSearchViewModel();
         public List<RoomOfferViewModel> Offers { get; set; } = new List<RoomOfferViewModel>();
 
+        // True when the logged-in user may write a review for this hotel
+        public bool CanReview { get; set; }
+        public ReviewCreateViewModel NewReview { get; set; } = new ReviewCreateViewModel();
+
         public bool HasDates
         {
             get { return Search.CheckIn != null && Search.CheckOut != null; }

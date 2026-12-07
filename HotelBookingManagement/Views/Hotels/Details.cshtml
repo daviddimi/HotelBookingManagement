@@ -12,6 +12,7 @@
     </div>
     <div class="col-lg-6">
         <div class="mb-2">
+
             @for (int star = 0; star < Model.Hotel.Stars; star++)
             {
                 <span class="fa fa-star text-primary"></span>
@@ -20,10 +21,13 @@
         <p class="text-uppercase mb-1">@Model.Hotel.City</p>
         <p class="text-muted">@Model.Hotel.Address</p>
 
-        @if (Model.AverageRating != null)
-        {
-            <p><strong>@Model.AverageRating.Value.ToString("0.0")</strong> / 5 from @Model.Hotel.Reviews.Count review(s)</p>
-        }
+        <!-- data-sum and data-count let the AJAX code update the average without a reload -->
+        <p id="rating-summary" data-sum="@Model.Hotel.Reviews.Sum(r => r.Rating)" data-count="@Model.Hotel.Reviews.Count">
+            @if (Model.AverageRating != null)
+            {
+                <strong>@Model.AverageRating.Value.ToString("0.0")</strong> <span>/ 5 from @Model.Hotel.Reviews.Count review(s)</span>
+            }
+        </p>
 
         <p>@Model.Hotel.Description</p>
 
@@ -124,18 +128,67 @@ else
 <!-- REVIEWS -->
 <h2 class="heading mt-5 mb-4">Reviews</h2>
 
-@if (Model.Hotel.Reviews.Count == 0)
+@if (Model.CanReview)
 {
-    <p>No reviews yet.</p>
+    <partial name="_ReviewForm" model="Model.NewReview" />
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <p class="text-muted">Only guests who booked this hotel can write a review, once per hotel.</p>
 }
 else
 {
+    <p class="text-muted"><a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Log in</a> to write a review.</p>
+}
+
+<div id="review-list">
+    @if (Model.Hotel.Reviews.Count == 0)
+    {
+        <p id="no-reviews">No reviews yet.</p>
+    }
+
     @foreach (Review review in Model.Hotel.Reviews.OrderByDescending(r => r.CreatedOn))
     {
         <partial name="_ReviewItem" model="review" />
     }
-}
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Send the review with AJAX, so the page does not reload
+        $('#review-form').on('submit', function (event) {
+            event.preventDefault();
+            var form = $(this);
+            if (form.valid() == false) {
+                return;
+            }
+
+            $.ajax({
+                url: form.attr('action'),
+                method: 'POST',
+                data: form.serialize()
+            }).done(function (html) {
+                // The server sends back the new review as HTML (the _ReviewItem partial)
+                $('#no-reviews').remove();
+                $('#review-list').prepend(html);
+
+                // Update the average rating at the top of the page
+                var summary = $('#rating-summary');
+                var sum = Number(summary.data('sum')) + Number(form.find('[name="Rating"]').val());
+                var count = Number(summary.data('count')) + 1;
+                summary.data('sum', sum);
+                summary.data('count', count);
+                summary.html('<strong>' + (sum / count).toFixed(1) + '</strong> / 5 from ' + count + ' review(s)');
+
+                form.replaceWith('<p class="text-success">Thank you for your review!</p>');
+            }).fail(function (xhr) {
+                var message = 'Something went wrong. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    message = xhr.responseJSON.errors.join(' ');
+                }
+                $('#review-errors').text(message);
+            });
+        });
+    </script>
 }
