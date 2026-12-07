@@ -116,5 +116,35 @@ namespace HotelBookingManagement.Services
                 .Include(b => b.Payment)
                 .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
         }
+
+
+        public async Task<List<Booking>> GetAllForUserAsync(string userId)
+        {
+            return await _context.Bookings
+                .AsNoTracking()
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.Hotel)
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.RoomType)
+                .Where(b => b.UserId == userId)
+                .OrderByDescending(b => b.CheckIn)
+                .ToListAsync();
+        }
+
+        public async Task<bool> CancelAsync(int id, string userId)
+        {
+            Booking? booking = await _context.Bookings
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+
+            if (booking == null || booking.CanBeCancelled(DateTime.Today) == false)
+            {
+                return false;
+            }
+
+            // Soft delete: the row stays for the history, only the status changes
+            booking.Status = BookingStatus.Cancelled;
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }

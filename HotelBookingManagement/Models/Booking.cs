@@ -31,5 +31,11 @@ namespace HotelBookingManagement.Models
         public int RoomId { get; set; }
         public Room Room { get; set; } = null!;
         public ICollection<PredictionHistory> Predictions { get; set; } = new List<PredictionHistory>();
+
+        // A booking can be cancelled only while it is confirmed and before the check-in day
+        public bool CanBeCancelled(DateTime today)
+        {
+            return Status == BookingStatus.Confirmed && CheckIn.Date > today.Date;
+        }
     }
 }

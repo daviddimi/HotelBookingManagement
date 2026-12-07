@@ -45,6 +45,20 @@ namespace HotelBookingManagement.Controllers
             return View(model);
         }
 
+        // GET: /Bookings (My bookings)
+        public async Task<IActionResult> Index()
+        {
+            string? userId = _userManager.GetUserId(User);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            List<Booking> bookings = await _bookingService.GetAllForUserAsync(userId);
+            return View(bookings);
+        }
+
+
         // POST: /Bookings/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -101,6 +115,31 @@ namespace HotelBookingManagement.Controllers
             }
 
             return View(booking);
+        }
+
+
+        // POST: /Bookings/Cancel/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            string? userId = _userManager.GetUserId(User);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            bool cancelled = await _bookingService.CancelAsync(id, userId);
+            if (cancelled)
+            {
+                TempData["Message"] = "Booking #" + id + " was cancelled.";
+            }
+            else
+            {
+                TempData["Error"] = "This booking cannot be cancelled.";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

@@ -14,5 +14,11 @@ namespace HotelBookingManagement.Services
 
         // One booking of this user with its hotel, room and payment; null if it is not theirs
         Task<Booking?> GetForUserAsync(int id, string userId);
+
+        // All bookings of this user with their hotel and room, newest stay first
+        Task<List<Booking>> GetAllForUserAsync(string userId);
+
+        // Cancels the user's booking; false if it is not theirs or can no longer be cancelled
+        Task<bool> CancelAsync(int id, string userId);
     }
 }
