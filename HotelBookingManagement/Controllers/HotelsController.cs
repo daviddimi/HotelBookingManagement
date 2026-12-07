@@ -2,6 +2,7 @@
 using HotelBookingManagement.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using HotelBookingManagement.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace HotelBookingManagement.Controllers
 {
@@ -9,10 +10,14 @@ namespace HotelBookingManagement.Controllers
     public class HotelsController : Controller
     {
         private readonly IHotelService _hotelService;
+        private readonly IReviewService _reviewService;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public HotelsController(IHotelService hotelService)
+        public HotelsController(IHotelService hotelService, IReviewService reviewService, UserManager<ApplicationUser> userManager)
         {
             _hotelService = hotelService;
+            _reviewService = reviewService;
+            _userManager = userManager;
         }
 
         // GET: /Hotels?City=Sofia&CheckIn=2026-12-20&CheckOut=2026-12-22&Guests=2
@@ -46,6 +51,14 @@ namespace HotelBookingManagement.Controllers
             if (ModelState.IsValid)
             {
                 model.Offers = await _hotelService.GetRoomOffersAsync(id, search);
+            }
+
+            // Only a logged-in guest who booked this hotel sees the review form
+            model.NewReview.HotelId = id;
+            string? userId = _userManager.GetUserId(User);
+            if (userId != null)
+            {
+                model.CanReview = await _reviewService.CanReviewAsync(id, userId);
             }
 
             return View(model);
