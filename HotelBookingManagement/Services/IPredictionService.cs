@@ -16,10 +16,6 @@ namespace HotelBookingManagement.Services
         Task<PredictionHistory?> GetByIdAsync(int id);
 
 
-        // The user's predictions, newest first
-        Task<List<PredictionHistory>> GetForUserAsync(string userId);
-
-
         // All predictions with their users, newest first (for the admin)
         Task<List<PredictionHistory>> GetAllAsync();
     }

@@ -39,11 +39,6 @@
                                             <li><a asp-area="" asp-controller="Hotels" asp-action="Index">Hotels</a></li>
                                             <li><a asp-area="" asp-controller="Home" asp-action="About">About</a></li>
                                             <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
-                                            @if (User.Identity?.IsAuthenticated == true)
-                                            {
-                                                <li><a asp-area="" asp-controller="Predictions" asp-action="Index">Predictor</a></li>
-                                            }
-                                            <li><a asp-area="" asp-controller="Predictions" asp-action="History">My predictions</a></li>
                                             @if (User.IsInRole("Administrator"))
                                             {
                                                 <li><a asp-area="Admin" asp-controller="Hotels" asp-action="Index">Admin</a></li>

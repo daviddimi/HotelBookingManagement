@@ -34,14 +34,6 @@ namespace HotelBookingManagement.Services
             return await _context.PredictionHistories.FirstOrDefaultAsync(p => p.Id == id);
         }
 
-        public async Task<List<PredictionHistory>> GetForUserAsync(string userId)
-        {
-            return await _context.PredictionHistories
-                .AsNoTracking()
-                .Where(p => p.UserId == userId)
-                .OrderByDescending(p => p.CreatedOn)
-                .ToListAsync();
-        }
 
         public async Task<List<PredictionHistory>> GetAllAsync()
         {
