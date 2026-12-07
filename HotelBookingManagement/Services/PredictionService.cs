@@ -12,6 +12,10 @@ namespace HotelBookingManagement.Services
         // Must match the name in Program.cs (AddPredictionEnginePool)
         private const string ModelName = "CancelModel";
 
+        // The model knows only "City Hotel" and "Resort Hotel"; hotels in these cities count as resorts
+        private static readonly string[] ResortCities = { "Varna", "Burgas", "Bansko" };
+
+
         private readonly PredictionEnginePool<ModelInput, ModelOutput> _pool;
         private readonly ApplicationDbContext _context;
         private readonly IModelTrainerService _trainer;
@@ -51,10 +55,40 @@ namespace HotelBookingManagement.Services
                 throw new InvalidOperationException("The model is not trained yet.");
             }
 
+            return await PredictAndSaveAsync(input, userId, null);
+        }
+
+
+        public async Task<PredictionHistory?> PredictForBookingAsync(int bookingId)
+        {
+            if (IsModelReady() == false)
+            {
+                return null;
+            }
+
+            Booking? booking = await _context.Bookings
+                .AsNoTracking()
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.Hotel)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null || booking.Room.Hotel == null)
+            {
+                return null;
+            }
+
+            PredictionInputViewModel input = await FromBookingAsync(booking, booking.Room.Hotel.City);
+            return await PredictAndSaveAsync(input, booking.UserId, booking.Id);
+        }
+
+        // Runs the model and saves the result; bookingId is null for a manual prediction
+        private async Task<PredictionHistory> PredictAndSaveAsync(PredictionInputViewModel input, string userId, int? bookingId)
+        {
             ModelInput modelInput = ToModelInput(input);
             ModelOutput output = _pool.Predict(ModelName, modelInput);
 
             PredictionHistory history = ToHistory(input, userId);
+            history.BookingId = bookingId;
             history.PredictedCancel = output.PredictedCancel;
             history.Probability = output.Probability;
 
@@ -63,6 +97,45 @@ namespace HotelBookingManagement.Services
 
             return history;
         }
+
+        // Turns a real booking into the same fields the model was trained on
+        private async Task<PredictionInputViewModel> FromBookingAsync(Booking booking, string city)
+        {
+            DateTime today = DateTime.Today;
+            int nights = (booking.CheckOut - booking.CheckIn).Days;
+
+            // In the dataset a weekend night is a Saturday or Sunday night
+            int weekendNights = 0;
+            for (DateTime night = booking.CheckIn; night < booking.CheckOut; night = night.AddDays(1))
+            {
+                if (night.DayOfWeek == DayOfWeek.Saturday || night.DayOfWeek == DayOfWeek.Sunday)
+                {
+                    weekendNights++;
+                }
+            }
+
+            // The guest's other bookings tell us about their history with the hotel
+            int previousCancellations = await _context.Bookings
+                .CountAsync(b => b.UserId == booking.UserId && b.Id != booking.Id && b.Status == BookingStatus.Cancelled);
+            bool isRepeatedGuest = await _context.Bookings
+                .AnyAsync(b => b.UserId == booking.UserId && b.Id != booking.Id && b.Status != BookingStatus.Cancelled && b.CheckOut <= today);
+
+            PredictionInputViewModel input = new PredictionInputViewModel();
+            input.HotelType = ResortCities.Contains(city) ? "Resort Hotel" : "City Hotel";
+            input.DepositType = booking.DepositType;
+            input.MarketSegment = booking.MarketSegment;
+            input.LeadTime = Math.Max((booking.CheckIn - today).Days, 0);
+            input.StaysInWeekendNights = weekendNights;
+            input.StaysInWeekNights = nights - weekendNights;
+            input.Adults = booking.Adults;
+            input.Children = booking.Children;
+            input.PreviousCancellations = previousCancellations;
+            input.IsRepeatedGuest = isRepeatedGuest;
+            input.Adr = nights > 0 ? booking.TotalPrice / nights : 0;
+            input.TotalOfSpecialRequests = booking.SpecialRequests;
+            return input;
+        }
+        
 
         // Same conversion as in ModelTrainerService, so the model sees the same format
         private static ModelInput ToModelInput(PredictionInputViewModel input)

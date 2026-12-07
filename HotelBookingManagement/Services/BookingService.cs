@@ -9,11 +9,16 @@ namespace HotelBookingManagement.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IHotelService _hotelService;
+        private readonly IPredictionService _predictionService;
+        private readonly ILogger<BookingService> _logger;
 
-        public BookingService(ApplicationDbContext context, IHotelService hotelService)
+        public BookingService(ApplicationDbContext context, IHotelService hotelService,
+            IPredictionService predictionService, ILogger<BookingService> logger)
         {
             _context = context;
             _hotelService = hotelService;
+            _predictionService = predictionService;
+            _logger = logger;
         }
 
         public async Task<bool> FillDetailsAsync(BookingCreateViewModel model)
@@ -85,6 +90,17 @@ namespace HotelBookingManagement.Services
 
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
+
+            // The hotel gets a cancellation risk for every new booking; the guest never sees it.
+            // The booking is already saved, so a problem with the model must not stop it.
+            try
+            {
+                await _predictionService.PredictForBookingAsync(booking.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not predict the cancellation risk of booking {BookingId}", booking.Id);
+            }
 
             return booking;
         }

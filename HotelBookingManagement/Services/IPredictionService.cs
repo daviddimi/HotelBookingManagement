@@ -8,6 +8,9 @@ namespace HotelBookingManagement.Services
     {
         Task<PredictionHistory> PredictAsync(PredictionInputViewModel input, string userId);
 
+        // Predicts the cancellation risk of a saved booking; null if the model is not trained yet
+        Task<PredictionHistory?> PredictForBookingAsync(int bookingId);
+
         // False when MLModels/model.zip does not exist yet (the admin must train first)
         bool IsModelReady();
 

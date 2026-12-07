@@ -3,8 +3,7 @@
     ViewData["Title"] = "Predictions";
 }
 
-<h1>Predictions</h1>
-<p class="text-muted">All cancellation predictions made by users (@Model.Count total).</p>
+<p class="text-muted">All cancellation predictions: automatic ones for new bookings and manual ones made by admins (@Model.Count total).</p>
 <p><a asp-action="Create" class="btn btn-primary">New prediction</a></p>
 
 <table class="table table-hover align-middle">
@@ -12,6 +11,7 @@
         <tr>
             <th>Date</th>
             <th>User</th>
+            <th>Source</th>
             <th>Hotel</th>
             <th>Lead time</th>
             <th>Result</th>
@@ -25,6 +25,16 @@
             <tr>
                 <td>@prediction.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
                 <td>@prediction.User.Email</td>
+                <td>
+                    @if (prediction.BookingId != null)
+                    {
+                        <span>Booking #@prediction.BookingId</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Manual</span>
+                    }
+                </td>
                 <td>@prediction.HotelType</td>
                 <td>@prediction.LeadTime days</td>
                 <td>
