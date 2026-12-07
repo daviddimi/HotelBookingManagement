@@ -88,5 +88,17 @@ namespace HotelBookingManagement.Services
 
             return booking;
         }
+        
+        public async Task<Booking?> GetForUserAsync(int id, string userId)
+        {
+            return await _context.Bookings
+                .AsNoTracking()
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.Hotel)
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.RoomType)
+                .Include(b => b.Payment)
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+        }
     }
 }

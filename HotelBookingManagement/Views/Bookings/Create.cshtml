@@ -1,0 +1,74 @@
+﻿@model BookingCreateViewModel
+@{
+    ViewData["Title"] = "Book a Room";
+}
+
+<div class="row">
+    <!-- SUMMARY -->
+    <div class="col-lg-5 mb-5">
+        <h2 class="heading mb-4">Your stay</h2>
+        <table class="table">
+            <tbody>
+                <tr><th>Hotel</th><td>@Model.HotelName</td></tr>
+                <tr><th>Room type</th><td>@Model.RoomTypeName (sleeps @Model.Capacity)</td></tr>
+                <tr><th>Check-in</th><td>@Model.CheckIn?.ToString("dd.MM.yyyy")</td></tr>
+                <tr><th>Check-out</th><td>@Model.CheckOut?.ToString("dd.MM.yyyy")</td></tr>
+                <tr><th>Nights</th><td>@Model.Nights</td></tr>
+                <tr><th>Price per night</th><td>@Model.PricePerNight.ToString("0.00") €</td></tr>
+                <tr><th>Total</th><td><strong>@Model.TotalPrice.ToString("0.00") €</strong></td></tr>
+            </tbody>
+        </table>
+        <a asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.HotelId"
+           asp-route-CheckIn="@Model.CheckIn?.ToString("yyyy-MM-dd")" asp-route-CheckOut="@Model.CheckOut?.ToString("yyyy-MM-dd")">
+            Change dates or room
+        </a>
+    </div>
+
+    <!-- FORM -->
+    <div class="col-lg-7">
+        <h2 class="heading mb-4">Guest details</h2>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <input type="hidden" asp-for="HotelId" />
+            <input type="hidden" asp-for="RoomTypeId" />
+            <input type="hidden" asp-for="CheckIn" />
+            <input type="hidden" asp-for="CheckOut" />
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label asp-for="Adults"></label>
+                    <input asp-for="Adults" class="form-control" min="1" max="@Model.Capacity" />
+                    <span asp-validation-for="Adults" class="text-danger"></span>
+                </div>
+                <div class="form-group col-md-6">
+                    <label asp-for="Children"></label>
+                    <input asp-for="Children" class="form-control" min="0" max="@Model.Capacity" />
+                    <span asp-validation-for="Children" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SpecialRequests"></label>
+                <input asp-for="SpecialRequests" class="form-control" />
+                <span asp-validation-for="SpecialRequests" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PaymentMethod"></label>
+                <select asp-for="PaymentMethod" asp-items="new SelectList(BookingCreateViewModel.PaymentMethods)" class="form-control">
+                    <option value="">-- choose --</option>
+                </select>
+                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                <small class="form-text text-muted">This is a demo: no real payment is made and no card details are asked.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Confirm booking</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

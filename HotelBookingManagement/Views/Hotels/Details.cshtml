@@ -92,6 +92,7 @@ else
                 {
                     <th>Total for @Model.Offers[0].Nights night(s)</th>
                     <th>Free rooms</th>
+                    <th></th>
                 }
             </tr>
         </thead>
@@ -106,6 +107,13 @@ else
                     {
                         <td><strong>@offer.TotalPrice.ToString("0.00") €</strong></td>
                         <td>@offer.FreeRooms</td>
+                        <td>
+                            <a asp-controller="Bookings" asp-action="Create"
+                               asp-route-hotelId="@Model.Hotel.Id" asp-route-roomTypeId="@offer.RoomTypeId"
+                               asp-route-checkIn="@Model.Search.CheckIn?.ToString("yyyy-MM-dd")"
+                               asp-route-checkOut="@Model.Search.CheckOut?.ToString("yyyy-MM-dd")"
+                               asp-route-adults="@Model.Search.Guests" class="btn btn-primary btn-sm">Book</a>
+                        </td>
                     }
                 </tr>
             }

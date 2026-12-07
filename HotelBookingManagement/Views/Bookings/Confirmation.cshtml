@@ -1,0 +1,30 @@
+﻿@model Booking
+@{
+    ViewData["Title"] = "Booking Confirmed";
+    int nights = (Model.CheckOut - Model.CheckIn).Days;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="alert alert-success">
+            <h4 class="alert-heading">Thank you, your booking is confirmed!</h4>
+            <p class="mb-0">Booking number: <strong>#@Model.Id</strong></p>
+        </div>
+
+        <table class="table mb-4">
+            <tbody>
+                <tr><th>Hotel</th><td>@Model.Room.Hotel?.Name, @Model.Room.Hotel?.City</td></tr>
+                <tr><th>Room</th><td>@Model.Room.RoomType?.Name, room @Model.Room.RoomNumber (floor @Model.Room.Floor)</td></tr>
+                <tr><th>Check-in</th><td>@Model.CheckIn.ToString("dd.MM.yyyy")</td></tr>
+                <tr><th>Check-out</th><td>@Model.CheckOut.ToString("dd.MM.yyyy")</td></tr>
+                <tr><th>Nights</th><td>@nights</td></tr>
+                <tr><th>Guests</th><td>@Model.Adults adults, @Model.Children children</td></tr>
+                <tr><th>Total price</th><td><strong>@Model.TotalPrice.ToString("0.00") €</strong></td></tr>
+                <tr><th>Payment</th><td>@Model.Payment?.Method</td></tr>
+                <tr><th>Status</th><td>@Model.Status</td></tr>
+            </tbody>
+        </table>
+
+        <a asp-controller="Hotels" asp-action="Index" class="btn btn-primary">Back to hotels</a>
+    </div>
+</div>
