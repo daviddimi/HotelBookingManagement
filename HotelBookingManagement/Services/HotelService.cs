@@ -109,6 +109,70 @@ namespace HotelBookingManagement.Services
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<List<Hotel>> GetAllAsync()
+        {
+            return await _context.Hotels
+                .AsNoTracking()
+                .OrderBy(h => h.Name)
+                .ToListAsync();
+        }
+
+        public async Task CreateAsync(Hotel hotel, int[] amenityIds)
+        {
+            hotel.Amenities = await FindAmenitiesAsync(amenityIds);
+            _context.Hotels.Add(hotel);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> UpdateAsync(Hotel hotel, int[] amenityIds)
+        {
+            Hotel? existing = await _context.Hotels
+                .Include(h => h.Amenities)
+                .FirstOrDefaultAsync(h => h.Id == hotel.Id);
+            if (existing == null)
+            {
+                return false;
+            }
+
+            existing.Name = hotel.Name;
+            existing.City = hotel.City;
+            existing.Address = hotel.Address;
+            existing.Stars = hotel.Stars;
+            existing.Description = hotel.Description;
+            existing.Amenities = await FindAmenitiesAsync(amenityIds);
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            Hotel? hotel = await _context.Hotels.FindAsync(id);
+            if (hotel == null)
+            {
+                return true;
+            }
+
+            // Bookings are never deleted (Restrict), so a hotel with booked rooms must stay
+            bool hasBookings = await _context.Bookings.AnyAsync(b => b.Room!.HotelId == id);
+            if (hasBookings)
+            {
+                return false;
+            }
+
+            // Its rooms and reviews are deleted with it (cascade)
+            _context.Hotels.Remove(hotel);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        private async Task<List<Amenity>> FindAmenitiesAsync(int[] amenityIds)
+        {
+            return await _context.Amenities
+                .Where(a => amenityIds.Contains(a.Id))
+                .ToListAsync();
+        }
+
 
         // Rooms that are active, big enough and have no active booking overlapping the stay.
         // Two stays overlap when each one starts before the other one ends.

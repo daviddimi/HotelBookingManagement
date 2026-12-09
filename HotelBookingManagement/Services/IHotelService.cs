@@ -3,7 +3,7 @@ using HotelBookingManagement.ViewModels;
 
 namespace HotelBookingManagement.Services
 {
-    // Finding hotels for the public site
+    // Finding hotels for the public site and managing them in the admin area
     public interface IHotelService
     {
         // Hotels that match the search; with dates, only hotels that have a free room
@@ -21,5 +21,17 @@ namespace HotelBookingManagement.Services
 
         // One free room of this type in this hotel for the stay, or null if all are taken
         Task<Room?> FindFreeRoomAsync(int hotelId, int roomTypeId, DateTime checkIn, DateTime checkOut, int guests);
+
+        // Admin: all hotels by name
+        Task<List<Hotel>> GetAllAsync();
+
+        // Admin: saves a new hotel with the ticked amenities
+        Task CreateAsync(Hotel hotel, int[] amenityIds);
+
+        // Admin: returns false if the hotel does not exist
+        Task<bool> UpdateAsync(Hotel hotel, int[] amenityIds);
+
+        // Admin: returns false if a room of the hotel has bookings
+        Task<bool> DeleteAsync(int id);
     }
 }

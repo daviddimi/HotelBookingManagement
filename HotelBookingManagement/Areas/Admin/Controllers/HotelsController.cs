@@ -1,9 +1,7 @@
-
-using HotelBookingManagement.Data;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace HotelBookingManagement.Areas.Admin.Controllers
 {
@@ -11,30 +9,26 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
     [Authorize(Roles = "Administrator")]
     public class HotelsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IHotelService _hotelService;
+        private readonly IAmenityService _amenityService;
 
-        public HotelsController(ApplicationDbContext context)
+        public HotelsController(IHotelService hotelService, IAmenityService amenityService)
         {
-            _context = context;
+            _hotelService = hotelService;
+            _amenityService = amenityService;
         }
 
-        // GET: HOTELS
+        // GET: Admin/Hotels
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Hotels.ToListAsync());
+            List<Hotel> hotels = await _hotelService.GetAllAsync();
+            return View(hotels);
         }
 
-        // GET: HOTELS/Details/5
-        public async Task<IActionResult> Details(int? id)
+        // GET: Admin/Hotels/Details/5
+        public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            Hotel? hotel = await _context.Hotels
-                    .Include(h => h.Amenities)
-                    .FirstOrDefaultAsync(m => m.Id == id);
+            Hotel? hotel = await _hotelService.GetDetailsAsync(id);
             if (hotel == null)
             {
                 return NotFound();
@@ -43,11 +37,10 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
             return View(hotel);
         }
 
-        // GET: HOTELS/Create
         // GET: Admin/Hotels/Create
         public async Task<IActionResult> Create()
         {
-            ViewBag.Amenities = await _context.Amenities.ToListAsync();
+            ViewBag.Amenities = await _amenityService.GetAllAsync();
             return View();
         }
 
@@ -56,33 +49,25 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Name,City,Address,Stars,Description")] Hotel hotel, int[] selectedAmenities)
         {
-            if (ModelState.IsValid)
+            if (ModelState.IsValid == false)
             {
-                hotel.Amenities = await _context.Amenities
-                    .Where(a => selectedAmenities.Contains(a.Id))
-                    .ToListAsync();
-
-                _context.Add(hotel);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                return await ShowFormAgainAsync(hotel, selectedAmenities);
             }
 
-            ViewBag.Amenities = await _context.Amenities.ToListAsync();
-            return View(hotel);
+            await _hotelService.CreateAsync(hotel, selectedAmenities);
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Admin/Hotels/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null) return NotFound();
+            Hotel? hotel = await _hotelService.GetDetailsAsync(id);
+            if (hotel == null)
+            {
+                return NotFound();
+            }
 
-            Hotel? hotel = await _context.Hotels
-                .Include(h => h.Amenities)
-                .FirstOrDefaultAsync(h => h.Id == id);
-
-            if (hotel == null) return NotFound();
-
-            ViewBag.Amenities = await _context.Amenities.ToListAsync();
+            ViewBag.Amenities = await _amenityService.GetAllAsync();
             return View(hotel);
         }
 
@@ -91,46 +76,29 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,City,Address,Stars,Description")] Hotel hotel, int[] selectedAmenities)
         {
-            if (id != hotel.Id) return NotFound();
-
-            List<Amenity> allAmenities = await _context.Amenities.ToListAsync();
-
-            if (ModelState.IsValid)
-            {
-                Hotel? hotelToUpdate = await _context.Hotels
-                    .Include(h => h.Amenities)
-                    .FirstOrDefaultAsync(h => h.Id == id);
-
-                if (hotelToUpdate == null) return NotFound();
-
-                hotelToUpdate.Name = hotel.Name;
-                hotelToUpdate.City = hotel.City;
-                hotelToUpdate.Address = hotel.Address;
-                hotelToUpdate.Stars = hotel.Stars;
-                hotelToUpdate.Description = hotel.Description;
-                hotelToUpdate.Amenities = allAmenities
-                    .Where(a => selectedAmenities.Contains(a.Id))
-                    .ToList();
-
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-
-            ViewBag.Amenities = allAmenities;
-            hotel.Amenities = allAmenities.Where(a => selectedAmenities.Contains(a.Id)).ToList();
-            return View(hotel);
-        }
-
-        // GET: HOTELS/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
+            if (id != hotel.Id)
             {
                 return NotFound();
             }
 
-            var hotel = await _context.Hotels
-                .FirstOrDefaultAsync(m => m.Id == id);
+            if (ModelState.IsValid == false)
+            {
+                return await ShowFormAgainAsync(hotel, selectedAmenities);
+            }
+
+            bool updated = await _hotelService.UpdateAsync(hotel, selectedAmenities);
+            if (updated == false)
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Admin/Hotels/Delete/5
+        public async Task<IActionResult> Delete(int id)
+        {
+            Hotel? hotel = await _hotelService.GetDetailsAsync(id);
             if (hotel == null)
             {
                 return NotFound();
@@ -139,24 +107,27 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
             return View(hotel);
         }
 
-        // POST: HOTELS/Delete/5
+        // POST: Admin/Hotels/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var hotel = await _context.Hotels.FindAsync(id);
-            if (hotel != null)
+            bool deleted = await _hotelService.DeleteAsync(id);
+            if (deleted == false)
             {
-                _context.Hotels.Remove(hotel);
+                TempData["Error"] = "This hotel has rooms with bookings and cannot be deleted.";
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool HotelExists(int? id)
+        // Shows the form again with the amenities the admin had ticked
+        private async Task<IActionResult> ShowFormAgainAsync(Hotel hotel, int[] selectedAmenities)
         {
-            return _context.Hotels.Any(e => e.Id == id);
+            List<Amenity> allAmenities = await _amenityService.GetAllAsync();
+            ViewBag.Amenities = allAmenities;
+            hotel.Amenities = allAmenities.Where(a => selectedAmenities.Contains(a.Id)).ToList();
+            return View(hotel);
         }
     }
 }
