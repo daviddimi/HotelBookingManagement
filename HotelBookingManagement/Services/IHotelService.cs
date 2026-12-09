@@ -9,7 +9,8 @@ namespace HotelBookingManagement.Services
         // Hotels that match the search; with dates, only hotels that have a free room
         Task<List<Hotel>> SearchAsync(HotelSearchViewModel search);
 
-
+        // The best hotels by stars, for the home page
+        Task<List<Hotel>> GetTopRatedAsync(int count);
 
         // One hotel with its amenities and reviews, or null if the id does not exist
         Task<Hotel?> GetDetailsAsync(int id);

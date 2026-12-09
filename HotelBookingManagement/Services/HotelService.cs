@@ -38,6 +38,16 @@ namespace HotelBookingManagement.Services
                 .ToListAsync();
         }
 
+        public async Task<List<Hotel>> GetTopRatedAsync(int count)
+        {
+            return await _context.Hotels
+                .AsNoTracking()
+                .OrderByDescending(h => h.Stars)
+                .ThenBy(h => h.Name)
+                .Take(count)
+                .ToListAsync();
+        }
+
         public async Task<Hotel?> GetDetailsAsync(int id)
         {
             return await _context.Hotels

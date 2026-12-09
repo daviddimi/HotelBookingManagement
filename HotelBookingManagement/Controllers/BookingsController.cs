@@ -20,6 +20,19 @@ namespace HotelBookingManagement.Controllers
             _userManager = userManager;
         }
 
+        // GET: /Bookings (My bookings)
+        public async Task<IActionResult> Index()
+        {
+            string? userId = _userManager.GetUserId(User);
+            if (userId == null)
+            {
+                return Challenge();
+            }
+
+            List<Booking> bookings = await _bookingService.GetAllForUserAsync(userId);
+            return View(bookings);
+        }
+
         // GET: /Bookings/Create?hotelId=1&roomTypeId=2&checkIn=2026-12-20&checkOut=2026-12-22&adults=2
         public async Task<IActionResult> Create(int hotelId, int roomTypeId, DateTime? checkIn, DateTime? checkOut, int adults = 1)
         {
@@ -43,19 +56,6 @@ namespace HotelBookingManagement.Controllers
             }
 
             return View(model);
-        }
-
-        // GET: /Bookings (My bookings)
-        public async Task<IActionResult> Index()
-        {
-            string? userId = _userManager.GetUserId(User);
-            if (userId == null)
-            {
-                return Challenge();
-            }
-
-            List<Booking> bookings = await _bookingService.GetAllForUserAsync(userId);
-            return View(bookings);
         }
 
 

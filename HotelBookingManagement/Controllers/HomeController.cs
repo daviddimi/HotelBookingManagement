@@ -1,21 +1,24 @@
 using HotelBookingManagement.Models;
+using HotelBookingManagement.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-using HotelBookingManagement.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace HotelBookingManagement.Controllers
 {
+    // Public pages: home, about, privacy and the error pages
     public class HomeController : Controller
     {
+        private readonly IHotelService _hotelService;
+
+        public HomeController(IHotelService hotelService)
+        {
+            _hotelService = hotelService;
+        }
+
         public async Task<IActionResult> Index()
         {
             // The 3 highest-rated hotels for the home page
-            var hotels = await _context.Hotels
-                .OrderByDescending(h => h.Stars)
-                .Take(3)
-                .ToListAsync();
-
+            List<Hotel> hotels = await _hotelService.GetTopRatedAsync(3);
             return View(hotels);
         }
 
@@ -39,13 +42,6 @@ namespace HotelBookingManagement.Controllers
         public IActionResult HttpError(int id)
         {
             return View(id);
-        }
-
-        private readonly ApplicationDbContext _context;
-
-        public HomeController(ApplicationDbContext context)
-        {
-            _context = context;
         }
     }
 }
