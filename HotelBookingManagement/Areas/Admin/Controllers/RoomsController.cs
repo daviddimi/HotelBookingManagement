@@ -1,9 +1,8 @@
-using HotelBookingManagement.Data;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace HotelBookingManagement.Areas.Admin.Controllers
 {
@@ -11,33 +10,28 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
     [Authorize(Roles = "Administrator")]
     public class RoomsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IRoomService _roomService;
+        private readonly IHotelService _hotelService;
+        private readonly IRoomTypeService _roomTypeService;
 
-        public RoomsController(ApplicationDbContext context)
+        public RoomsController(IRoomService roomService, IHotelService hotelService, IRoomTypeService roomTypeService)
         {
-            _context = context;
+            _roomService = roomService;
+            _hotelService = hotelService;
+            _roomTypeService = roomTypeService;
         }
 
         // GET: Admin/Rooms
         public async Task<IActionResult> Index()
         {
-            var rooms = _context.Rooms.Include(r => r.Hotel).Include(r => r.RoomType);
-            return View(await rooms.ToListAsync());
+            List<Room> rooms = await _roomService.GetAllAsync();
+            return View(rooms);
         }
 
-        // GET: ROOMS/Details/5
-        public async Task<IActionResult> Details(int? id)
+        // GET: Admin/Rooms/Details/5
+        public async Task<IActionResult> Details(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var room = await _context.Rooms
-                .Include(r => r.Hotel)
-                .Include(r => r.RoomType)
-                .FirstOrDefaultAsync(m => m.Id == id);
-
+            Room? room = await _roomService.GetDetailsAsync(id);
             if (room == null)
             {
                 return NotFound();
@@ -47,10 +41,9 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
         }
 
         // GET: Admin/Rooms/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["HotelId"] = new SelectList(_context.Hotels, "Id", "Name");
-            ViewData["RoomTypeId"] = new SelectList(_context.RoomTypes, "Id", "Name");
+            await FillDropdownsAsync(null);
             return View();
         }
 
@@ -63,29 +56,26 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
             ModelState.Remove("Hotel");
             ModelState.Remove("RoomType");
 
-            if (ModelState.IsValid)
+            if (ModelState.IsValid == false)
             {
-                _context.Add(room);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                await FillDropdownsAsync(room);
+                return View(room);
             }
 
-            // Fill the dropdowns again, otherwise the page crashes when it redisplays
-            ViewData["HotelId"] = new SelectList(_context.Hotels, "Id", "Name", room.HotelId);
-            ViewData["RoomTypeId"] = new SelectList(_context.RoomTypes, "Id", "Name", room.RoomTypeId);
-            return View(room);
+            await _roomService.CreateAsync(room);
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Admin/Rooms/Edit/5
-        public async Task<IActionResult> Edit(int? id)
+        public async Task<IActionResult> Edit(int id)
         {
-            if (id == null) return NotFound();
+            Room? room = await _roomService.GetDetailsAsync(id);
+            if (room == null)
+            {
+                return NotFound();
+            }
 
-            Room? room = await _context.Rooms.FindAsync(id);
-            if (room == null) return NotFound();
-
-            ViewData["HotelId"] = new SelectList(_context.Hotels, "Id", "Name", room.HotelId);
-            ViewData["RoomTypeId"] = new SelectList(_context.RoomTypes, "Id", "Name", room.RoomTypeId);
+            await FillDropdownsAsync(room);
             return View(room);
         }
 
@@ -94,67 +84,63 @@ namespace HotelBookingManagement.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,RoomNumber,Floor,IsAvailable,HotelId,RoomTypeId")] Room room)
         {
-            if (id != room.Id) return NotFound();
+            if (id != room.Id)
+            {
+                return NotFound();
+            }
 
             ModelState.Remove("Hotel");
             ModelState.Remove("RoomType");
 
-            if (ModelState.IsValid)
+            if (ModelState.IsValid == false)
             {
-                _context.Update(room);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                await FillDropdownsAsync(room);
+                return View(room);
             }
 
-            ViewData["HotelId"] = new SelectList(_context.Hotels, "Id", "Name", room.HotelId);
-            ViewData["RoomTypeId"] = new SelectList(_context.RoomTypes, "Id", "Name", room.RoomTypeId);
-            return View(room);
-        }
-
-        // GET: ROOMS/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
+            bool updated = await _roomService.UpdateAsync(room);
+            if (updated == false)
             {
                 return NotFound();
-            }
-
-            var room = await _context.Rooms
-                                    .Include(r => r.Hotel)
-                                    .Include(r => r.RoomType)
-                                    .FirstOrDefaultAsync(m => m.Id == id);
-            if (room == null)
-            {
-                return NotFound();
-            }
-
-            return View(room);
-        }
-
-        // POST: ROOMS/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int? id)
-        {
-            Room? room = await _context.Rooms.FindAsync(id);
-            if (room == null)
-            {
-                return RedirectToAction(nameof(Index));
-            }
-
-            _context.Rooms.Remove(room);
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateException)
-            {
-                // Restrict in ApplicationDbContext blocks deleting a room that has bookings
-                TempData["Error"] = $"Room {room.RoomNumber} has bookings and cannot be deleted.";
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Admin/Rooms/Delete/5
+        public async Task<IActionResult> Delete(int id)
+        {
+            Room? room = await _roomService.GetDetailsAsync(id);
+            if (room == null)
+            {
+                return NotFound();
+            }
+
+            return View(room);
+        }
+
+        // POST: Admin/Rooms/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            bool deleted = await _roomService.DeleteAsync(id);
+            if (deleted == false)
+            {
+                TempData["Error"] = "This room has bookings and cannot be deleted.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Fills the hotel and room type dropdowns; room is null on an empty form
+        private async Task FillDropdownsAsync(Room? room)
+        {
+            List<Hotel> hotels = await _hotelService.GetAllAsync();
+            List<RoomType> roomTypes = await _roomTypeService.GetAllAsync();
+
+            ViewData["HotelId"] = new SelectList(hotels, "Id", "Name", room?.HotelId);
+            ViewData["RoomTypeId"] = new SelectList(roomTypes, "Id", "Name", room?.RoomTypeId);
         }
     }
 }

@@ -1,156 +1,120 @@
-
-using HotelBookingManagement.Data;
 using HotelBookingManagement.Models;
+using HotelBookingManagement.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace HotelBookingManagement.Areas.Admin.Controllers
 {
-[Area("Admin")]
-[Authorize(Roles = "Administrator")]
-public class RoomTypesController : Controller
-{
-    private readonly ApplicationDbContext _context;
-
-    public RoomTypesController(ApplicationDbContext context)
+    [Area("Admin")]
+    [Authorize(Roles = "Administrator")]
+    public class RoomTypesController : Controller
     {
-        _context = context;
-    }
+        private readonly IRoomTypeService _roomTypeService;
 
-    // GET: ROOMTYPES
-    public async Task<IActionResult> Index()    
-    {
-        return View(await _context.RoomTypes.ToListAsync());
-    }
-
-    // GET: ROOMTYPES/Details/5
-    public async Task<IActionResult> Details(int? id)
-    {
-        if (id == null)
+        public RoomTypesController(IRoomTypeService roomTypeService)
         {
-            return NotFound();
+            _roomTypeService = roomTypeService;
         }
 
-        var roomtype = await _context.RoomTypes
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (roomtype == null)
+        // GET: Admin/RoomTypes
+        public async Task<IActionResult> Index()
         {
-            return NotFound();
+            List<RoomType> roomTypes = await _roomTypeService.GetAllAsync();
+            return View(roomTypes);
         }
 
-        return View(roomtype);
-    }
-
-    // GET: ROOMTYPES/Create
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    // POST: ROOMTYPES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Capacity,BasePricePerNight")] RoomType roomtype)
-    {
-        if (ModelState.IsValid)
+        // GET: Admin/RoomTypes/Details/5
+        public async Task<IActionResult> Details(int id)
         {
-            _context.Add(roomtype);
-            await _context.SaveChangesAsync();
+            RoomType? roomType = await _roomTypeService.GetByIdAsync(id);
+            if (roomType == null)
+            {
+                return NotFound();
+            }
+
+            return View(roomType);
+        }
+
+        // GET: Admin/RoomTypes/Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Admin/RoomTypes/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Name,Capacity,BasePricePerNight")] RoomType roomType)
+        {
+            if (ModelState.IsValid == false)
+            {
+                return View(roomType);
+            }
+
+            await _roomTypeService.CreateAsync(roomType);
             return RedirectToAction(nameof(Index));
         }
-        return View(roomtype);
-    }
 
-    // GET: ROOMTYPES/Edit/5
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
+        // GET: Admin/RoomTypes/Edit/5
+        public async Task<IActionResult> Edit(int id)
         {
-            return NotFound();
-        }
-
-        var roomtype = await _context.RoomTypes.FindAsync(id);
-        if (roomtype == null)
-        {
-            return NotFound();
-        }
-        return View(roomtype);
-    }
-
-    // POST: ROOMTYPES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Capacity,BasePricePerNight")] RoomType roomtype)
-    {
-        if (id != roomtype.Id)
-        {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
+            RoomType? roomType = await _roomTypeService.GetByIdAsync(id);
+            if (roomType == null)
             {
-                _context.Update(roomtype);
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
-            catch (DbUpdateConcurrencyException)
+
+            return View(roomType);
+        }
+
+        // POST: Admin/RoomTypes/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Capacity,BasePricePerNight")] RoomType roomType)
+        {
+            if (id != roomType.Id)
             {
-                if (!RoomTypeExists(roomtype.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                return NotFound();
             }
+
+            if (ModelState.IsValid == false)
+            {
+                return View(roomType);
+            }
+
+            bool updated = await _roomTypeService.UpdateAsync(roomType);
+            if (updated == false)
+            {
+                return NotFound();
+            }
+
             return RedirectToAction(nameof(Index));
         }
-        return View(roomtype);
-    }
 
-    // GET: ROOMTYPES/Delete/5
-    public async Task<IActionResult> Delete(int? id)
-    {
-        if (id == null)
+        // GET: Admin/RoomTypes/Delete/5
+        public async Task<IActionResult> Delete(int id)
         {
-            return NotFound();
+            RoomType? roomType = await _roomTypeService.GetByIdAsync(id);
+            if (roomType == null)
+            {
+                return NotFound();
+            }
+
+            return View(roomType);
         }
 
-        var roomtype = await _context.RoomTypes
-            .FirstOrDefaultAsync(m => m.Id == id);
-        if (roomtype == null)
+        // POST: Admin/RoomTypes/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            return NotFound();
+            bool deleted = await _roomTypeService.DeleteAsync(id);
+            if (deleted == false)
+            {
+                TempData["Error"] = "Rooms of this type have bookings, so it cannot be deleted.";
+            }
+
+            return RedirectToAction(nameof(Index));
         }
-
-        return View(roomtype);
-    }
-
-    // POST: ROOMTYPES/Delete/5
-    [HttpPost, ActionName("Delete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
-    {
-        var roomtype = await _context.RoomTypes.FindAsync(id);
-        if (roomtype != null)
-        {
-            _context.RoomTypes.Remove(roomtype);
-        }
-
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
-    }
-
-    private bool RoomTypeExists(int? id)
-    {
-        return _context.RoomTypes.Any(e => e.Id == id);
     }
 }
-    }
