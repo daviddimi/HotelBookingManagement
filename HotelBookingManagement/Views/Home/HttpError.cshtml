@@ -1,0 +1,26 @@
+﻿@model int
+@{
+    // Model is the HTTP status code, for example 404
+    string message = "Something went wrong with your request.";
+    if (Model == 404)
+    {
+        ViewData["Title"] = "Page Not Found";
+        message = "The page you are looking for does not exist or has been moved.";
+    }
+    else if (Model == 400)
+    {
+        ViewData["Title"] = "Bad Request";
+        message = "The request could not be processed. Please go back and try again.";
+    }
+    else
+    {
+        ViewData["Title"] = "Error " + Model;
+    }
+}
+
+<div class="text-center">
+    <p class="display-4 text-primary mb-3">@Model</p>
+    <p class="lead mb-4">@message</p>
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to home</a>
+    <a asp-area="" asp-controller="Hotels" asp-action="Index" class="btn btn-outline-primary">Browse hotels</a>
+</div>

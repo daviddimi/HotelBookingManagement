@@ -34,6 +34,13 @@ namespace HotelBookingManagement.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+        // GET: /Home/HttpError/404 (Program.cs sends empty error responses here)
+        public IActionResult HttpError(int id)
+        {
+            return View(id);
+        }
+
         private readonly ApplicationDbContext _context;
 
         public HomeController(ApplicationDbContext context)

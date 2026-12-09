@@ -48,6 +48,9 @@ else
     app.UseHsts();
 }
 
+// Empty error responses (404, 400...) show our friendly page instead of a blank one
+app.UseStatusCodePagesWithReExecute("/Home/HttpError/{0}");
+
 app.UseHttpsRedirection();
 
 // Always use en-US, so "90.5" means the same thing in the browser and on the server
