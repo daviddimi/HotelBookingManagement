@@ -20,5 +20,12 @@ namespace HotelBookingManagement.Services
 
         // Cancels the user's booking; false if it is not theirs or can no longer be cancelled
         Task<bool> CancelAsync(int id, string userId);
+
+
+        // All bookings of all users with guest, hotel, room and predictions, newest stay first (for the admin)
+        Task<List<Booking>> GetAllAsync();
+
+        // The admin cancels any booking; false if it does not exist or can no longer be cancelled
+        Task<bool> CancelByAdminAsync(int id);
     }
 }

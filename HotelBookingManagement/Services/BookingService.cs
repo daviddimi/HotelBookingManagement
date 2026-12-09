@@ -136,6 +136,32 @@ namespace HotelBookingManagement.Services
             Booking? booking = await _context.Bookings
                 .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
 
+            return await CancelBookingAsync(booking);
+        }
+
+        public async Task<List<Booking>> GetAllAsync()
+        {
+            return await _context.Bookings
+                .AsNoTracking()
+                .Include(b => b.User)
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.Hotel)
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.RoomType)
+                .Include(b => b.Predictions)
+                .OrderByDescending(b => b.CheckIn)
+                .ToListAsync();
+        }
+
+        public async Task<bool> CancelByAdminAsync(int id)
+        {
+            Booking? booking = await _context.Bookings.FirstOrDefaultAsync(b => b.Id == id);
+            return await CancelBookingAsync(booking);
+        }
+
+        // The same rule for guests and the admin
+        private async Task<bool> CancelBookingAsync(Booking? booking)
+        {
             if (booking == null || booking.CanBeCancelled(DateTime.Today) == false)
             {
                 return false;

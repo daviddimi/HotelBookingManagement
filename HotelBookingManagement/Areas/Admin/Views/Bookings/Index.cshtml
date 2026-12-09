@@ -1,0 +1,93 @@
+﻿@model List<Booking>
+@{
+    ViewData["Title"] = "Bookings";
+    DateTime today = DateTime.Today;
+
+    // A booking counts as high risk when the model gives 50% or more
+    const float HighRisk = 0.5f;
+    int confirmedCount = Model.Count(b => b.Status == BookingStatus.Confirmed);
+    int cancelledCount = Model.Count(b => b.Status == BookingStatus.Cancelled);
+}
+
+<h1>Bookings</h1>
+<p class="text-muted">
+    @Model.Count total: @confirmedCount confirmed, @cancelledCount cancelled.
+    The cancellation risk is predicted automatically when a guest books.
+</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>There are no bookings yet.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Guest</th>
+                <th>Hotel / room</th>
+                <th>Dates</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Cancel risk</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Booking booking in Model)
+            {
+                // The newest prediction for this booking, if the model was trained when it was made
+                PredictionHistory? prediction = booking.Predictions.OrderByDescending(p => p.CreatedOn).FirstOrDefault();
+                <tr>
+                    <td>@booking.Id</td>
+                    <td>@booking.User.FirstName @booking.User.LastName<br /><small class="text-muted">@booking.User.Email</small></td>
+                    <td>@booking.Room.Hotel?.Name<br /><small class="text-muted">@booking.Room.RoomType?.Name, room @booking.Room.RoomNumber</small></td>
+                    <td>@booking.CheckIn.ToString("dd.MM.yyyy") - @booking.CheckOut.ToString("dd.MM.yyyy")</td>
+                    <td>@booking.TotalPrice.ToString("0.00") €</td>
+                    <td>
+                        @if (booking.Status == BookingStatus.Cancelled)
+                        {
+                            <span class="badge bg-danger">Cancelled</span>
+                        }
+                        else if (booking.Status == BookingStatus.Completed || booking.CheckOut.Date <= today)
+                        {
+                            <span class="badge bg-secondary">Completed</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Confirmed</span>
+                        }
+                    </td>
+                    <td>
+                        @if (prediction == null)
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                        else
+                        {
+                            int percent = (int)Math.Round(prediction.Probability * 100);
+                            string riskClass = prediction.Probability >= HighRisk ? "bg-danger" : "bg-success";
+                            <a asp-controller="Predictions" asp-action="Details" asp-route-id="@prediction.Id"
+                               class="badge @riskClass text-decoration-none">@percent%</a>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (booking.CanBeCancelled(today))
+                        {
+                            <form asp-action="Cancel" asp-route-id="@booking.Id" method="post"
+                                  onsubmit="return confirm('Cancel booking #@booking.Id?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
