@@ -1,0 +1,43 @@
+﻿@model List<UserListItemViewModel>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<h1>Users</h1>
+<p class="text-muted">@Model.Count registered users. New accounts get the User role; administrators are created by the seed.</p>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th class="text-end">Bookings</th>
+            <th class="text-end">Cancelled</th>
+            <th class="text-end">Reviews</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (UserListItemViewModel user in Model)
+        {
+            <tr>
+                <td>@user.FirstName @user.LastName</td>
+                <td>@user.Email</td>
+                <td>
+                    @foreach (string role in user.Roles.OrderBy(r => r))
+                    {
+                        string roleClass = role == "Administrator" ? "bg-dark" : "bg-secondary";
+                        <span class="badge @roleClass me-1">@role</span>
+                    }
+                    @if (user.Roles.Count == 0)
+                    {
+                        <span class="text-muted">none</span>
+                    }
+                </td>
+                <td class="text-end">@user.BookingsCount</td>
+                <td class="text-end">@user.CancelledCount</td>
+                <td class="text-end">@user.ReviewsCount</td>
+            </tr>
+        }
+    </tbody>
+</table>
