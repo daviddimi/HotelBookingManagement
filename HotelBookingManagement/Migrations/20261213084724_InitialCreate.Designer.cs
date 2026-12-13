@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HotelBookingManagement.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261203203225_FixPredictedCancelName")]
-    partial class FixPredictedCancelName
+    [Migration("20261213084724_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -165,6 +165,9 @@ namespace HotelBookingManagement.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("SpecialRequests")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
