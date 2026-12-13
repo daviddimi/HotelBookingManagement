@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace HotelBookingManagement.Data
 {
@@ -16,9 +17,7 @@ namespace HotelBookingManagement.Data
             await SeedAdminAsync(userManager);
 
             ApplicationDbContext context = services.GetRequiredService<ApplicationDbContext>();
-            string contentRoot = services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
-
-            await SeedHistoricalBookingsAsync(context, contentRoot);
+            await SeedHistoricalBookingsAsync(context);
 
             await DemoData.SeedAsync(context, userManager);
         }
@@ -73,7 +72,7 @@ namespace HotelBookingManagement.Data
             }
         }
 
-        private static async Task SeedHistoricalBookingsAsync(ApplicationDbContext context, string contentRoot)
+        private static async Task SeedHistoricalBookingsAsync(ApplicationDbContext context)
         {
             // Do nothing if the table already has data
             bool hasData = await context.HistoricalBookings.AnyAsync();
@@ -82,7 +81,7 @@ namespace HotelBookingManagement.Data
                 return;
             }
 
-            string path = Path.Combine(contentRoot, "Data", "Seed", "hotel_bookings.csv");
+            string path = Path.Combine(AppContext.BaseDirectory, "Data", "Seed", "hotel_bookings.csv");
             if (File.Exists(path) == false)
             {
                 return;
