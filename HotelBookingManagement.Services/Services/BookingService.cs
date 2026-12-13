@@ -2,6 +2,7 @@
 using HotelBookingManagement.Models;
 using HotelBookingManagement.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace HotelBookingManagement.Services
 {

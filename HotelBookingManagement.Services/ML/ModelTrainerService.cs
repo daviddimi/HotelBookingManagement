@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.ML;
 using Microsoft.ML.Data;
 using Microsoft.ML.Trainers;
+using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
 
 namespace HotelBookingManagement.ML
 {
@@ -16,7 +18,7 @@ namespace HotelBookingManagement.ML
         private readonly string _modelPath;
         private readonly string _metricsPath;
 
-        public ModelTrainerService(ApplicationDbContext context, IWebHostEnvironment environment)
+        public ModelTrainerService(ApplicationDbContext context, IHostEnvironment environment)
         {
             _context = context;
             _modelFolder = Path.Combine(environment.ContentRootPath, "MLModels");

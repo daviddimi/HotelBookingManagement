@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="HotelBookingManagement.Data/HotelBookingManagement.Data.csproj" Id="d445ceb0-73ec-4f07-8b79-b100a30b41d8" />
+  <Project Path="HotelBookingManagement.Services/HotelBookingManagement.Services.csproj" Id="706ae8b1-7931-4c65-af55-2e0bd4c62dae" />
   <Project Path="HotelBookingManagement/HotelBookingManagement.csproj" />
 </Solution>
